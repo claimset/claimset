@@ -1,0 +1,28 @@
+{
+  "claimset": "1",
+  "_comment": "Every claim here is schema-valid and every one of them would have 'passed' a naive substring checker against the fixture pages. All of them are unfalsifiable. This file must fail lint.",
+  "claims": [
+    {
+      "claim_id": "weak-single-common-word",
+      "assertion": "free",
+      "source_url": "{BASE}/internal_appeals.html",
+      "checked_on": "2026-01-01",
+      "expires_on": "2099-01-01",
+      "note": "The measured false pass: the page contains the word 'free' in an unrelated sentence."
+    },
+    {
+      "claim_id": "weak-two-stopwords",
+      "assertion": "you have the",
+      "source_url": "{BASE}/internal_appeals.html",
+      "checked_on": "2026-01-01",
+      "expires_on": "2099-01-01"
+    },
+    {
+      "claim_id": "weak-short-phrase",
+      "assertion": "appeal it",
+      "source_url": "{BASE}/internal_appeals.html",
+      "checked_on": "2026-01-01",
+      "expires_on": "2099-01-01"
+    }
+  ]
+}

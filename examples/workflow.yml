@@ -1,0 +1,41 @@
+# Copy to .github/workflows/claims.yml in the repo that owns the claims file.
+#
+# Two jobs on purpose:
+#   - lint runs on every pull request and never touches the network, so a typo
+#     in a claim is caught in seconds without hitting anyone's server;
+#   - verify runs weekly, because sources change on their own calendar. A repo
+#     with no commits this month is exactly the one whose facts have rotted.
+name: claims
+
+on:
+  pull_request:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Claims are well-formed and falsifiable
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: <org>/claimset@v1
+        with:
+          file: claims.json
+          lint-only: "true"
+
+  verify:
+    name: Sources still say it
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: <org>/claimset@v1
+        with:
+          file: claims.json
+          # Identify yourself. Site owners deserve a way to reach you.
+          user-agent: "claimset-verify/0.1 (+https://example.org/bot)"
+          delay: "1.0"

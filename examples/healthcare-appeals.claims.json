@@ -1,0 +1,50 @@
+{
+  "claimset": "1",
+  "publisher": "Denial Facts",
+  "title": "US health-insurance appeal rights",
+  "contact": "https://www.healthcare.gov/appeal-insurance-company-decision/",
+  "_comment": "A real, live claimset: five load-bearing facts from a published consumer guide, each pinned to the primary federal source it came from. Run `claimset verify examples/healthcare-appeals.claims.json` and you are checking the guide against healthcare.gov right now, not against what healthcare.gov said when the guide was written. Note claim 3: the assertion is written 'four months' and the page says the same thing in digits or words depending on the day - number normalisation is what stops that from being a false alarm.",
+  "claims": [
+    {
+      "claim_id": "internal-appeal-deadline-180-days",
+      "assertion": "You must file your internal appeal within 180 days (6 months) of receiving notice that your claim was denied.",
+      "source_url": "https://www.healthcare.gov/appeal-insurance-company-decision/internal-appeals/",
+      "checked_on": "2026-08-14",
+      "expires_on": "2027-02-14",
+      "source_sha256": "61f2f0abdf38d660fe4b2118a189f344be1f17a7aadb5cff364db191c44bd3fa",
+      "note": "source_sha256 is included here because these pages were measured byte-stable across repeated fetches. It is advisory: a byte change is reported, but it only fails the run under --strict-source, because a page can be edited elsewhere without touching the sentence you cited."
+    },
+    {
+      "claim_id": "initial-denial-notice-72-hours-urgent",
+      "assertion": "within 72 hours for urgent care cases",
+      "source_url": "https://www.healthcare.gov/appeal-insurance-company-decision/internal-appeals/",
+      "checked_on": "2026-08-14",
+      "expires_on": "2027-02-14",
+      "note": "Part of the list of deadlines by which an insurer must notify you in writing of a denial."
+    },
+    {
+      "claim_id": "external-review-deadline-four-months",
+      "assertion": "you must file a written request for an external review within four months after the date you receive a notice or final determination from your insurer",
+      "source_url": "https://www.healthcare.gov/appeal-insurance-company-decision/external-review/",
+      "checked_on": "2026-08-14",
+      "expires_on": "2027-02-14",
+      "source_sha256": "149ad94ef004d0b7356e8343267575e9268921bde714cc1722eb4537d915fc0d",
+      "note": "Written with the number as a word on purpose. A naive substring checker false-alarms on this the day the CMS editor changes 'four' to '4'."
+    },
+    {
+      "claim_id": "external-review-standard-45-days",
+      "assertion": "no later than 45 days after the request was received",
+      "source_url": "https://www.healthcare.gov/appeal-insurance-company-decision/external-review/",
+      "checked_on": "2026-08-14",
+      "expires_on": "2027-02-14"
+    },
+    {
+      "claim_id": "external-review-decision-is-binding",
+      "assertion": "your insurer is required by law to accept the external reviewer's decision",
+      "source_url": "https://www.healthcare.gov/appeal-insurance-company-decision/external-review/",
+      "checked_on": "2026-08-14",
+      "expires_on": "2027-02-14",
+      "note": "The source renders the apostrophe as a typographic quote. Typographic folding is what makes this match."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "claimset": "1",
+  "_comment": "Test fixture. {BASE} is rewritten to a local server root by the test suite; nothing here touches the network. One claim per status the spec defines.",
+  "publisher": "claimset test suite",
+  "claims": [
+    {
+      "claim_id": "pass-internal-180-days",
+      "assertion": "You must file your internal appeal within 180 days",
+      "source_url": "{BASE}/internal_appeals.html",
+      "checked_on": "2026-01-01",
+      "expires_on": "2099-01-01"
+    },
+    {
+      "claim_id": "pass-number-words",
+      "assertion": "file a written request for an external review within 4 months",
+      "source_url": "{BASE}/external_review.html",
+      "checked_on": "2026-01-01",
+      "expires_on": "2099-01-01",
+      "note": "The source spells it 'within four months'. Number normalisation is what makes this a PASS instead of a false alarm."
+    },
+    {
+      "claim_id": "pass-entities-and-dashes",
+      "assertion": "The insurer is required by law to accept the external reviewer's decision.",
+      "source_url": "{BASE}/external_review.html",
+      "checked_on": "2026-01-01",
+      "expires_on": "2099-01-01",
+      "note": "The source uses a curly apostrophe as an HTML entity. Typographic folding is what makes this a PASS."
+    },
+    {
+      "claim_id": "drift-external-deadline",
+      "assertion": "file a written request for an external review within four months",
+      "source_url": "{BASE}/external_review_changed.html",
+      "checked_on": "2026-01-01",
+      "expires_on": "2099-01-01",
+      "note": "The page now says 60 days. The URL still resolves, so a link checker sees nothing wrong."
+    },
+    {
+      "claim_id": "drift-script-only",
+      "assertion": "you may appeal within 900 days of any decision",
+      "source_url": "{BASE}/internal_appeals.html",
+      "checked_on": "2026-01-01",
+      "expires_on": "2099-01-01",
+      "note": "This text exists only inside a <script> element. Script content is not what the page says."
+    },
+    {
+      "claim_id": "expired-urgent-72-hours",
+      "assertion": "Within 72 hours for urgent care cases",
+      "source_url": "{BASE}/internal_appeals.html",
+      "checked_on": "2024-01-01",
+      "expires_on": "2024-06-01"
+    },
+    {
+      "claim_id": "unreachable-missing-page",
+      "assertion": "This page was deleted between publication and today",
+      "source_url": "{BASE}/does_not_exist.html",
+      "checked_on": "2026-01-01",
+      "expires_on": "2099-01-01"
+    },
+    {
+      "claim_id": "superseded-old-deadline",
+      "assertion": "You must file your internal appeal within 60 days",
+      "source_url": "{BASE}/internal_appeals.html",
+      "checked_on": "2020-01-01",
+      "expires_on": "2021-01-01",
+      "superseded_by": "pass-internal-180-days"
+    }
+  ]
+}

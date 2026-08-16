@@ -1,0 +1,98 @@
+name: "claimset verify"
+description: "Re-check every published claim against the source it cites. Fail when a source no longer says it."
+author: "claimset contributors"
+
+branding:
+  icon: "check-circle"
+  color: "green"
+
+inputs:
+  file:
+    description: "Path to the claims file."
+    required: false
+    default: "claims.json"
+  lint-only:
+    description: "Run only the schema and falsifiability checks. Makes no network requests."
+    required: false
+    default: "false"
+  allow-unreachable:
+    description: "Report, but do not fail on, sources that could not be fetched. Useful on a flaky schedule; leave false on pull requests."
+    required: false
+    default: "false"
+  strict-source:
+    description: "Fail when a pinned source_sha256 no longer matches, even if the assertion is still present."
+    required: false
+    default: "false"
+  user-agent:
+    description: "User-Agent to send. Append your contact URL so site owners can reach you."
+    required: false
+    default: "claimset-verify/0.1"
+  delay:
+    description: "Minimum seconds between requests to the same host."
+    required: false
+    default: "1.0"
+  python-version:
+    description: "Python to run the verifier on."
+    required: false
+    default: "3.12"
+
+outputs:
+  report:
+    description: "Path to the JSON verify report."
+    value: ${{ steps.verify.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: claimset
+      id: verify
+      shell: bash
+      env:
+        CLAIMSET_FILE: ${{ inputs.file }}
+        CLAIMSET_LINT_ONLY: ${{ inputs.lint-only }}
+        CLAIMSET_ALLOW_UNREACHABLE: ${{ inputs.allow-unreachable }}
+        CLAIMSET_STRICT_SOURCE: ${{ inputs.strict-source }}
+        CLAIMSET_UA: ${{ inputs.user-agent }}
+        CLAIMSET_DELAY: ${{ inputs.delay }}
+      run: |
+        set -o pipefail
+        cli="python ${{ github.action_path }}/claimset.py"
+        report="$RUNNER_TEMP/claimset-report.json"
+        echo "report=$report" >> "$GITHUB_OUTPUT"
+
+        if [ "$CLAIMSET_LINT_ONLY" = "true" ]; then
+          set +e
+          $cli lint "$CLAIMSET_FILE" | tee "$RUNNER_TEMP/claimset.txt"
+          status=$?
+          set -e
+        else
+          flags="--user-agent $CLAIMSET_UA --delay $CLAIMSET_DELAY"
+          if [ "$CLAIMSET_ALLOW_UNREACHABLE" = "true" ]; then flags="$flags --allow-unreachable"; fi
+          if [ "$CLAIMSET_STRICT_SOURCE" = "true" ]; then flags="$flags --strict-source"; fi
+
+          set +e
+          $cli verify "$CLAIMSET_FILE" $flags | tee "$RUNNER_TEMP/claimset.txt"
+          status=$?
+          set -e
+
+          # Machine-readable copy for downstream steps. Never masks the status above.
+          $cli verify "$CLAIMSET_FILE" --json $flags > "$report" || true
+        fi
+
+        {
+          echo "## claimset"
+          echo
+          echo '```'
+          cat "$RUNNER_TEMP/claimset.txt"
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+
+        if [ "$status" -ne 0 ]; then
+          echo "::error title=A published claim no longer matches its source::Review the report above. Fix the claim, or re-verify it and move expires_on forward."
+        fi
+        exit "$status"
